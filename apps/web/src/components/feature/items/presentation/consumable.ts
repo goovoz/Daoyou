@@ -1,4 +1,5 @@
 import { tierColorMap } from '@app/components/ui/inkBadgeTiers';
+import { isBeastRecoveryEffect } from '@daoyou/game-domain/consumables';
 import { ConsumableFactsSchema } from '@daoyou/game-domain/inventory';
 import {
   toPillDisplayModel,
@@ -57,10 +58,16 @@ export const consumableAdapter: ItemAdapter = (item) => {
           ],
           description: facts.description,
         };
+      const spec = options.beastFeeding
+        ? {
+            ...facts.spec,
+            operations: facts.spec.operations.filter(isBeastRecoveryEffect),
+          }
+        : facts.spec;
       const model =
-        facts.spec.kind === 'pill'
-          ? toPillDisplayModel({ ...facts, spec: facts.spec }, options)
-          : toSpiritFruitDisplayModel({ ...facts, spec: facts.spec }, options);
+        spec.kind === 'pill'
+          ? toPillDisplayModel({ ...facts, spec }, options)
+          : toSpiritFruitDisplayModel({ ...facts, spec }, options);
       return {
         header: [
           type,
@@ -69,7 +76,11 @@ export const consumableAdapter: ItemAdapter = (item) => {
           quantity(item, options),
         ],
         sections: model.detailGroups
-          .filter((group) => group.lines.length)
+          .filter(
+            (group) =>
+              group.lines.length &&
+              (!options.beastFeeding || group.role === 'effect'),
+          )
           .map((group) => ({
             title: group.title,
             entries: group.lines.flatMap((value) => lines(value)),
