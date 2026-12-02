@@ -10,6 +10,7 @@ import { InkButton } from '@app/components/ui/InkButton';
 import { InkQuantityInput } from '@app/components/ui/InkQuantityInput';
 import { useCultivatorCondition } from '@app/lib/resources/player';
 import type { InventoryView } from '@daoyou/contracts/inventory';
+import { isCharacterEdible } from '@daoyou/game-domain/consumables';
 import { ConsumableFactsSchema } from '@daoyou/game-domain/inventory';
 import {
   BEAST_LURE_SEARCHES,
@@ -23,10 +24,12 @@ import { useNavigate } from 'react-router';
 export function ConsumableUseActions({
   item,
   pending,
+  maxQuantity = 99,
   onUse,
 }: {
   item: InventoryView['items'][number];
   pending: boolean;
+  maxQuantity?: number;
   onUse: (quantity: number) => void;
 }) {
   const [quantity, setQuantity] = useState('1');
@@ -65,9 +68,7 @@ export function ConsumableUseActions({
   };
   const beastFood =
     consumable.spec.kind !== 'talisman' &&
-    consumable.spec.operations.some(
-      (operation) => operation.type === 'gain_beast_cultivation',
-    );
+    !isCharacterEdible(consumable);
   const actionHref = beastFood
     ? '/game/beasts'
     : getTalismanActionHref(consumable);
@@ -77,11 +78,14 @@ export function ConsumableUseActions({
       isQiRestoreTalisman(consumable) ||
       isAttributeResetTalisman(consumable) ||
       isSectMeridianResetTalisman(consumable));
-  const max = Math.min(item.quantity, 99);
-  const amount = Number(quantity);
+  const isPillOrFruit =
+    consumable.spec.kind === 'pill' || consumable.spec.kind === 'spirit_fruit';
+  const max = Math.min(item.quantity, maxQuantity, 99);
+  const showQuantity = directUse && isPillOrFruit && max > 1;
+  const amount = showQuantity ? Number(quantity) : 1;
   return (
     <>
-      {directUse && consumable.spec.kind === 'pill' && item.quantity > 1 ? (
+      {showQuantity ? (
         <InkQuantityInput
           label="服用数量"
           value={quantity}
@@ -93,13 +97,11 @@ export function ConsumableUseActions({
       {directUse ? (
         <InkButton
           disabled={
-            pending ||
-            (consumable.spec.kind === 'pill' &&
-              (!Number.isInteger(amount) || amount < 1 || amount > max))
+            pending || !Number.isInteger(amount) || amount < 1 || amount > max
           }
-          onClick={() => onUse(consumable.spec.kind === 'pill' ? amount : 1)}
+          onClick={() => onUse(amount)}
         >
-          {consumable.spec.kind === 'pill' ? '服用' : '使用'}
+          {isPillOrFruit ? '服用' : '使用'}
         </InkButton>
       ) : actionHref ? (
         <InkButton disabled={pending} onClick={() => navigate(actionHref)}>
