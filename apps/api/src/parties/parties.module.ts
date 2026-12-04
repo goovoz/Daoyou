@@ -36,7 +36,7 @@ import { listPartyRecruitments } from './party-admissions.js';
 import {
   applyToParty,
   currentParty,
-  expireApplicationsAfterPartyCreation,
+  expireApplicationsAfterJoiningParty,
   previewPartyApplication,
   readPartyVitals,
   resolvePartyApplicantCardTarget,
@@ -48,7 +48,7 @@ import {
   publishPartyRecruitment,
   stopPartyRecruitment,
 } from './party-recruitments.js';
-import { changeParty, createParty, partyForUser } from './party.service.js';
+import { changeParty, createParty, partyForUser, setPartyFormation } from './party.service.js';
 
 @Controller('api/parties')
 @Access('active')
@@ -192,8 +192,11 @@ class PartiesController {
     }
     if (input.type === 'create') {
       await createParty(actor);
-      await expireApplicationsAfterPartyCreation(actor);
+      await expireApplicationsAfterJoiningParty(actor);
       publishPartyChanges([actor.userId]);
+    } else if (input.type === 'set_formation') {
+      const party = await setPartyFormation(actor, input);
+      publishPartyChanges(party.members.map(member => member.userId));
     } else if (input.type === 'recruit') {
       await publishPartyRecruitment(actor, input.partyId, input.intent);
     } else if (input.type === 'stop-recruiting') {
