@@ -1,3 +1,4 @@
+import { rewardDisplayItem } from '@daoyou/game-rules/rewards/materials';
 import { settlePersistentBattle } from '@server/combat/application/CombatV6PersistentCondition.js';
 import { db } from '@server/lib/drizzle/db.js';
 import { cultivators, messageConsumptions } from '@server/lib/drizzle/schema.js';
@@ -19,7 +20,6 @@ import { HUNT_BOSSES } from '@daoyou/game-content/hunts';
 import {
   huntParticipantSucceeded,
 } from '@daoyou/game-rules/hunts';
-import { dungeonRewardItemName } from '@daoyou/game-rules/rewards/dungeon';
 import { HuntRewardSnapshotSchema } from '@daoyou/game-rules/rewards/hunt';
 import type { RealmStage, RealmType } from '@daoyou/constants/realms';
 import type { CultivationProgress } from '@daoyou/game-domain/character';
@@ -172,14 +172,14 @@ export async function projectHuntReward(battleId: string) {
               insight:
                 after.comprehension_insight - progress.comprehension_insight,
             };
-            const mail = reward.items.length
+            const mail = actual.items.length
               ? await MailService.sendNewRewardMail(
                   p.cultivatorId,
                   '结伴讨伐·战利品',
                   `道友已平定${event.locationName}的异动，此次讨伐所得道具随信送达。`,
-                  reward.items.map((item) => ({
+                  actual.items.map((item) => ({
                     type: 'inventory_v1' as const,
-                    name: dungeonRewardItemName(item),
+                    name: rewardDisplayItem(item).name,
                     quantity: item.quantity,
                     inventory: item,
                   })),

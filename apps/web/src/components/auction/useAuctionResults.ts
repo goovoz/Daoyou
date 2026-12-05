@@ -1,12 +1,5 @@
 import { apiFetch } from '@app/lib/api/fetch';
-import type { AuctionBuyOrderView } from '@daoyou/contracts/auction';
 import { useEffect, useState } from 'react';
-
-export type BuyOrdersPayload = {
-  orders: AuctionBuyOrderView[];
-  pagination: { page: number; total: number; totalPages: number };
-  slots?: { used: number; limit: number };
-};
 
 export function useAuctionResults<T>(
   url: string | null,
@@ -22,19 +15,22 @@ export function useAuctionResults<T>(
   useEffect(() => {
     if (!url || !key) return;
     const controller = new AbortController();
-    void apiFetch(url, { signal: controller.signal })
-      .then(async (response) => {
+    // Skip the request if this effect is cleaned up in the same turn.
+    queueMicrotask(async () => {
+      if (controller.signal.aborted) return;
+      try {
+        const response = await apiFetch(url, { signal: controller.signal });
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || '读取货架失败');
         if (!controller.signal.aborted) setResult({ key, data: payload });
-      })
-      .catch((error) => {
+      } catch (error) {
         if (!controller.signal.aborted)
           setResult({
             key,
             error: error instanceof Error ? error.message : '读取货架失败',
           });
-      });
+      }
+    });
     return () => controller.abort();
   }, [key, url]);
   return result?.key === key ? result : undefined;
