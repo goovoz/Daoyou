@@ -69,6 +69,8 @@ master = 上游 master + 若干带「Fork-Patch: <id>」trailer 的提交
 | 2026-11-09 | `apps/api/src/utils/aiClient.ts` | 上游 `c2c7c737`（全面迁移原生 `AiService`）**删掉了整个文件**，fork 侧还带本地接口分支 | 接受删除（该文件 fork 独有的只有那段分支）；把 fork 分支重锚到 `apps/api/src/llm/llm.module.ts` 的模型注册处，见下 |
 | 2026-11-27 | `apps/api/src/admin/admin.module.ts` | 上游 6a67ee8f 新增 `PresenceModule`（在线监测），与 fork `GmModule` 的 imports 行相撞 | 取并集 `[LlmModule, AiUsageModule, DatabaseModule, PresenceModule, GmModule]`；控制器/服务列表未动 |
 | 2026-12-02 | `apps/api/src/transfer/transfer.service.ts` | 上游 05afea9e 给 `signReceipt` 加了 `version` 实参，与 fork 的 settledStatus/缺哈希防护改写相撞 | 取并集：采纳 version 实参，保留 settledStatus 收窄与缺 packageHash 不出回执（PR #5 语义） |
+| 2026-12-05 | `apps/api/src/admin/admin.module.ts` | 上游新增 `AdminEnemySimulatorController`，与 fork `AdminLlmConfigController` 追加在同一位置 | 控制器并集，两个都留 |
+| 2026-12-05 | `apps/api/src/lib/drizzle/schema.ts` | fork `gmAuditLogs`（L1）与上游「删除废弃 adminMessageTemplates」在同一区域 | 保留 gmAuditLogs，跟随上游删除 adminMessageTemplates（全树无引用） |
 
 > `aiClient.ts` 的 `resolveModel` 是这套机制里最脆的一处：上游每重构一次模型解析，
 > 这里都要重判一次。解冲突时**先看上游这次把 fetch / timeout 逻辑挪到了哪一层**，
