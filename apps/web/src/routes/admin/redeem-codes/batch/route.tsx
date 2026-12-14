@@ -1,7 +1,8 @@
 // [daoyou-fork L1] fork-patch: gm-panel —— 批量生成兑换码
 import { apiFetch } from '@app/lib/api/fetch';
-import { useInkUI } from '@app/components/providers/InkUIProvider';
-import { InkButton, InkInput } from '@app/components/ui';
+import { Toast } from '@app/components/design-system/toast';
+import { Button } from '@app/components/design-system/button';
+import { InputField, TextareaField } from '@app/components/design-system/input';
 import { useState } from 'react';
 import { AdminPageHeader } from '../../_components/AdminPage';
 import {
@@ -35,7 +36,7 @@ function toCsv(codes: CreatedCode[]): string {
 }
 
 export default function AdminRedeemCodeBatchPage() {
-  const { pushToast } = useInkUI();
+  const { add: pushToast } = Toast.useToastManager();
   const [mode, setMode] = useState<'public' | 'bound'>('public');
   const [count, setCount] = useState('10');
   const [targets, setTargets] = useState<GmPlayerRow[]>([]);
@@ -95,7 +96,7 @@ export default function AdminRedeemCodeBatchPage() {
       const data = (await response.json()) as BatchResult & { error?: string };
       if (!response.ok) throw new Error(data.error ?? '生成兑换码失败');
       setResult(data);
-      pushToast({ message: `已生成 ${data.codes.length} 个兑换码`, tone: 'success' });
+      pushToast({ title: `已生成 ${data.codes.length} 个兑换码`, type: 'success' });
     } catch (e) {
       setError(e instanceof Error ? e.message : '生成兑换码失败');
     } finally {
@@ -111,22 +112,22 @@ export default function AdminRedeemCodeBatchPage() {
           description={`批次 ${result.batchId.slice(0, 8)} · 共 ${result.codes.length} 个，每个码仅可被领取一次。`}
         />
         <div className="flex flex-wrap gap-3">
-          <InkButton
+          <Button
             variant="primary"
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(
                   result.codes.map((row) => row.code).join('\n'),
                 );
-                pushToast({ message: '已复制全部兑换码', tone: 'success' });
+                pushToast({ title: '已复制全部兑换码', type: 'success' });
               } catch {
-                pushToast({ message: '复制失败，请手动选择', tone: 'warning' });
+                pushToast({ title: '复制失败，请手动选择', type: 'warning' });
               }
             }}
           >
             复制全部
-          </InkButton>
-          <InkButton
+          </Button>
+          <Button
             onClick={() => {
               const blob = new Blob([`\uFEFF${toCsv(result.codes)}`], {
                 type: 'text/csv;charset=utf-8',
@@ -140,8 +141,8 @@ export default function AdminRedeemCodeBatchPage() {
             }}
           >
             下载 CSV
-          </InkButton>
-          <InkButton
+          </Button>
+          <Button
             onClick={() => {
               setResult(null);
               setTargets([]);
@@ -149,7 +150,7 @@ export default function AdminRedeemCodeBatchPage() {
             }}
           >
             继续生成
-          </InkButton>
+          </Button>
         </div>
         <ul className="border-ink/10 divide-ink/10 divide-y border border-dashed font-mono text-sm">
           {result.codes.map((row) => (
@@ -179,27 +180,27 @@ export default function AdminRedeemCodeBatchPage() {
         <section className="space-y-3">
           <h3 className="text-sm font-semibold">一、发码方式</h3>
           <div className="flex flex-wrap gap-3">
-            <InkButton
+            <Button
               variant={mode === 'public' ? 'primary' : 'secondary'}
               onClick={() => setMode('public')}
             >
               公开码（谁先领谁得）
-            </InkButton>
-            <InkButton
+            </Button>
+            <Button
               variant={mode === 'bound' ? 'primary' : 'secondary'}
               onClick={() => setMode('bound')}
             >
               定向码（绑定指定角色）
-            </InkButton>
+            </Button>
           </div>
           {mode === 'public' ? (
-            <InkInput
+            <InputField
               label="生成数量"
               type="number"
               min={1}
               max={200}
               value={count}
-              onChange={setCount}
+              onChange={(event) => setCount(event.target.value)}
               hint="1 至 200 个。每个码限领一次。"
             />
           ) : (
@@ -228,45 +229,44 @@ export default function AdminRedeemCodeBatchPage() {
 
         <section className="border-ink/10 space-y-4 border-t pt-5">
           <h3 className="text-sm font-semibold">三、邮件与有效期</h3>
-          <InkInput
+          <InputField
             label="邮件标题"
             value={mailTitle}
-            onChange={setMailTitle}
+            onChange={(event) => setMailTitle(event.target.value)}
             placeholder="例如：活动兑换奖励"
           />
-          <InkInput
+          <TextareaField
             label="邮件正文"
             value={mailContent}
-            onChange={setMailContent}
-            multiline
+            onChange={(event) => setMailContent(event.target.value)}
             rows={3}
           />
           <div className="grid gap-4 sm:grid-cols-2">
-            <InkInput
+            <InputField
               label="生效时间"
               type="datetime-local"
               value={startsAt}
-              onChange={setStartsAt}
+              onChange={(event) => setStartsAt(event.target.value)}
               hint="留空立即生效"
             />
-            <InkInput
+            <InputField
               label="结束时间"
               type="datetime-local"
               value={endsAt}
-              onChange={setEndsAt}
+              onChange={(event) => setEndsAt(event.target.value)}
               hint="留空长期有效"
             />
           </div>
-          <InkInput
+          <InputField
             label="批次备注"
             value={note}
-            onChange={setNote}
+            onChange={(event) => setNote(event.target.value)}
             placeholder="例如：双十一活动第二批"
           />
-          <InkInput
+          <InputField
             label="操作原因（必填，仅后台可见）"
             value={reason}
-            onChange={setReason}
+            onChange={(event) => setReason(event.target.value)}
             hint="会写入 GM 审计记录。"
           />
         </section>
@@ -279,15 +279,15 @@ export default function AdminRedeemCodeBatchPage() {
       )}
 
       <div className="border-ink/15 flex justify-end border-t pt-4">
-        <InkButton
+        <Button
           variant="primary"
-          pending={loading}
+          loading={loading}
           onClick={() => void submit()}
         >
           {mode === 'public'
             ? `生成 ${count || 0} 个公开码`
             : `为 ${targets.length} 个角色生成定向码`}
-        </InkButton>
+        </Button>
       </div>
     </div>
   );

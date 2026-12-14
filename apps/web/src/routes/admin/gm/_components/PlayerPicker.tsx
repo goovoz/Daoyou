@@ -1,7 +1,8 @@
 // [daoyou-fork L1] fork-patch: gm-panel —— 角色检索与选择
 import { apiFetch } from '@app/lib/api/fetch';
-import { useInkUI } from '@app/components/providers/InkUIProvider';
-import { InkButton, InkInput } from '@app/components/ui';
+import { Toast } from '@app/components/design-system/toast';
+import { Button } from '@app/components/design-system/button';
+import { InputField } from '@app/components/design-system/input';
 import { useState } from 'react';
 
 export type GmPlayerRow = {
@@ -42,7 +43,7 @@ export function PlayerPicker({
   max?: number;
   disabled?: boolean;
 }) {
-  const { pushToast } = useInkUI();
+  const { add: pushToast } = Toast.useToastManager();
   const [keyword, setKeyword] = useState('');
   const [rows, setRows] = useState<GmPlayerRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -55,8 +56,8 @@ export function PlayerPicker({
       setRows(await searchGmPlayers(q));
     } catch (error) {
       pushToast({
-        message: error instanceof Error ? error.message : '查询角色失败',
-        tone: 'danger',
+        title: error instanceof Error ? error.message : '查询角色失败',
+        type: 'danger',
       });
     } finally {
       setLoading(false);
@@ -69,7 +70,7 @@ export function PlayerPicker({
       return;
     }
     if (selected.length >= max) {
-      pushToast({ message: `最多选择 ${max} 个角色`, tone: 'warning' });
+      pushToast({ title: `最多选择 ${max} 个角色`, type: 'warning' });
       return;
     }
     onChange([...selected, row]);
@@ -79,23 +80,23 @@ export function PlayerPicker({
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1">
-          <InkInput
+          <InputField
             label="角色名 / 角色 ID / 账号 ID"
             value={keyword}
-            onChange={setKeyword}
+            onChange={(event) => setKeyword(event.target.value)}
             placeholder="输入后点击查询"
             disabled={disabled || loading}
           />
         </div>
-        <InkButton
+        <Button
           type="button"
           variant="secondary"
-          pending={loading}
+          loading={loading}
           disabled={disabled}
           onClick={() => void runSearch()}
         >
           查询
-        </InkButton>
+        </Button>
       </div>
 
       {rows.length > 0 && (
