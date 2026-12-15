@@ -1,7 +1,8 @@
 // [daoyou-fork L1] fork-patch: gm-panel —— GM 定向发货
 import { apiFetch } from '@app/lib/api/fetch';
-import { useInkUI } from '@app/components/providers/InkUIProvider';
-import { InkButton, InkInput } from '@app/components/ui';
+import { Toast } from '@app/components/design-system/toast';
+import { Button, ButtonLink } from '@app/components/design-system/button';
+import { InputField, TextareaField } from '@app/components/design-system/input';
 import { useState } from 'react';
 import { AdminPageHeader } from '../_components/AdminPage';
 import {
@@ -21,7 +22,7 @@ type DeliveredRow = {
 };
 
 export default function AdminGmDeliverPage() {
-  const { pushToast } = useInkUI();
+  const { add: pushToast } = Toast.useToastManager();
   const [targets, setTargets] = useState<GmPlayerRow[]>([]);
   const [rewardSelections, setRewardSelections] = useState<
     RewardSelectionDraft[]
@@ -61,7 +62,7 @@ export default function AdminGmDeliverPage() {
       };
       if (!response.ok) throw new Error(data.error ?? '发货失败');
       setDelivered(data.delivered ?? []);
-      pushToast({ message: '奖励已通过传音玉简送达', tone: 'success' });
+      pushToast({ title: '奖励已通过传音玉简送达', type: 'success' });
     } catch (e) {
       setError(e instanceof Error ? e.message : '发货失败');
     } finally {
@@ -100,10 +101,10 @@ export default function AdminGmDeliverPage() {
           ))}
         </ul>
         <div className="flex flex-wrap gap-3">
-          <InkButton variant="primary" onClick={reset}>
+          <Button variant="primary" onClick={reset}>
             继续发货
-          </InkButton>
-          <InkButton href="/admin/audit">查看审计记录</InkButton>
+          </Button>
+          <ButtonLink href="/admin/audit">查看审计记录</ButtonLink>
         </div>
       </div>
     );
@@ -138,23 +139,22 @@ export default function AdminGmDeliverPage() {
 
         <section className="border-ink/10 space-y-4 border-t pt-5">
           <h3 className="text-sm font-semibold">三、邮件内容与原因</h3>
-          <InkInput
+          <InputField
             label="邮件标题"
             value={mailTitle}
-            onChange={setMailTitle}
+            onChange={(event) => setMailTitle(event.target.value)}
             placeholder="例如：客服补偿"
           />
-          <InkInput
+          <TextareaField
             label="邮件正文"
             value={mailContent}
-            onChange={setMailContent}
-            multiline
+            onChange={(event) => setMailContent(event.target.value)}
             rows={4}
           />
-          <InkInput
+          <InputField
             label="操作原因（必填，仅后台可见）"
             value={reason}
-            onChange={setReason}
+            onChange={(event) => setReason(event.target.value)}
             placeholder="例如：战斗异常导致掉落丢失，按工单 #123 补偿"
             hint="会写入 GM 审计记录，事后可追溯。"
           />
@@ -168,13 +168,13 @@ export default function AdminGmDeliverPage() {
       )}
 
       <div className="border-ink/15 flex justify-end border-t pt-4">
-        <InkButton
+        <Button
           variant="primary"
-          pending={loading}
+          loading={loading}
           onClick={() => void submit()}
         >
           确认发货（{targets.length} 人）
-        </InkButton>
+        </Button>
       </div>
     </div>
   );

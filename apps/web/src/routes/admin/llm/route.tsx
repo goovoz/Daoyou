@@ -1,7 +1,10 @@
 // [daoyou-fork L1] fork-patch: local-llm —— 后台模型配置
 import { apiFetch } from '@app/lib/api/fetch';
-import { useInkUI } from '@app/components/providers/InkUIProvider';
-import { InkButton, InkInput, InkNotice, InkSelect } from '@app/components/ui';
+import { Toast } from '@app/components/design-system/toast';
+import { Button } from '@app/components/design-system/button';
+import { InputField } from '@app/components/design-system/input';
+import { Notice } from '@app/components/design-system/notice';
+import { SelectField, SelectOption } from '@app/components/design-system/select';
 import { useCallback, useEffect, useState } from 'react';
 import { AdminPageHeader } from '../_components/AdminPage';
 
@@ -33,7 +36,7 @@ const SOURCE_TONE: Record<EffectiveConfig['source'], string> = {
 };
 
 export default function AdminLlmConfigPage() {
-  const { pushToast } = useInkUI();
+  const { add: pushToast } = Toast.useToastManager();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<'' | 'models' | 'test' | 'save'>('');
   const [error, setError] = useState('');
@@ -111,8 +114,8 @@ export default function AdminLlmConfigPage() {
       setModels(list);
       if (list.length && !model) setModel(list[0]);
       pushToast({
-        message: `读取到 ${list.length} 个模型`,
-        tone: 'success',
+        title: `读取到 ${list.length} 个模型`,
+        type: 'success',
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : '读取模型列表失败');
@@ -178,8 +181,8 @@ export default function AdminLlmConfigPage() {
       setEnabled(data.data.stored.enabled);
       setApiKey('');
       pushToast({
-        message: nextEnabled ? '已启用本地模型接口' : '已停用，回落到环境变量',
-        tone: 'success',
+        title: nextEnabled ? '已启用本地模型接口' : '已停用，回落到环境变量',
+        type: 'success',
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : '保存失败');
@@ -195,8 +198,8 @@ export default function AdminLlmConfigPage() {
         description="把 AIGC 调用指向本地部署的 OpenAI 兼容接口（默认端口 7863）。接口密钥可留空表示不鉴权。"
       />
 
-      {error ? <InkNotice tone="danger">{error}</InkNotice> : null}
-      {testResult ? <InkNotice tone="info">{testResult}</InkNotice> : null}
+      {error ? <Notice tone="danger">{error}</Notice> : null}
+      {testResult ? <Notice tone="info">{testResult}</Notice> : null}
 
       <section className="border-ink/15 space-y-4 rounded-lg border p-4">
         <div className="text-ink/70 text-sm">
@@ -212,16 +215,16 @@ export default function AdminLlmConfigPage() {
           ) : null}
         </div>
 
-        <InkInput
+        <InputField
           label="接口地址"
           value={baseUrl}
-          onChange={setBaseUrl}
+          onChange={(event) => setBaseUrl(event.target.value)}
           placeholder="172.20.0.2:7863（可省略 http://，会自动补 /v1）"
         />
-        <InkInput
+        <InputField
           label="API 密钥（留空＝不鉴权）"
           value={apiKey}
-          onChange={setApiKey}
+          onChange={(event) => setApiKey(event.target.value)}
           placeholder={
             stored?.hasApiKey
               ? `已保存 ${stored.apiKeyMasked}，留空则不修改`
@@ -232,38 +235,38 @@ export default function AdminLlmConfigPage() {
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[16rem] flex-1">
             {models.length ? (
-              <InkSelect label="模型" value={model} onChange={setModel}>
+              <SelectField label="模型" value={model} onValueChange={setModel}>
                 {models.map((item) => (
-                  <option key={item} value={item}>
+                  <SelectOption key={item} value={item}>
                     {item}
-                  </option>
+                  </SelectOption>
                 ))}
-              </InkSelect>
+              </SelectField>
             ) : (
-              <InkInput
+              <InputField
                 label="模型"
                 value={model}
-                onChange={setModel}
+                onChange={(event) => setModel(event.target.value)}
                 placeholder="deepseek-v4.1-flash"
               />
             )}
           </div>
-          <InkButton
+          <Button
             variant="secondary"
             onClick={() => void fetchModels()}
-            pending={busy === 'models'}
-            pendingLabel="读取中……"
+            loading={busy === 'models'}
+            loadingLabel="读取中……"
           >
             读取模型
-          </InkButton>
-          <InkButton
+          </Button>
+          <Button
             variant="secondary"
             onClick={() => void runTest()}
-            pending={busy === 'test'}
-            pendingLabel="测试中……"
+            loading={busy === 'test'}
+            loadingLabel="测试中……"
           >
             测试连通
-          </InkButton>
+          </Button>
         </div>
 
         {models.length ? (
@@ -273,22 +276,22 @@ export default function AdminLlmConfigPage() {
         ) : null}
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <InkButton
+          <Button
             variant="primary"
             onClick={() => void save(true)}
-            pending={busy === 'save'}
-            pendingLabel="保存中……"
+            loading={busy === 'save'}
+            loadingLabel="保存中……"
           >
             保存并启用
-          </InkButton>
-          <InkButton
+          </Button>
+          <Button
             variant="secondary"
             onClick={() => void save(false)}
-            pending={busy === 'save'}
-            pendingLabel="保存中……"
+            loading={busy === 'save'}
+            loadingLabel="保存中……"
           >
             停用（回落环境变量）
-          </InkButton>
+          </Button>
           <span className="text-ink/50 text-xs">
             保存后立即生效，无需重启；服务重启后从数据库恢复。
           </span>

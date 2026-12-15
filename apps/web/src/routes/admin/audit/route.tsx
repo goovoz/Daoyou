@@ -1,7 +1,7 @@
 // [daoyou-fork L1] fork-patch: gm-panel —— GM 审计记录
 import { apiFetch } from '@app/lib/api/fetch';
-import { useInkUI } from '@app/components/providers/InkUIProvider';
-import { InkButton } from '@app/components/ui';
+import { Toast } from '@app/components/design-system/toast';
+import { Button } from '@app/components/design-system/button';
 import { useCallback, useEffect, useState } from 'react';
 import { AdminPageHeader } from '../_components/AdminPage';
 
@@ -23,7 +23,7 @@ const ACTION_LABELS: Record<string, string> = {
 };
 
 export default function AdminAuditPage() {
-  const { pushToast } = useInkUI();
+  const { add: pushToast } = Toast.useToastManager();
   const [rows, setRows] = useState<GmAuditRow[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -47,8 +47,8 @@ export default function AdminAuditPage() {
         setPage(target);
       } catch (error) {
         pushToast({
-          message: error instanceof Error ? error.message : '加载审计失败',
-          tone: 'danger',
+          title: error instanceof Error ? error.message : '加载审计失败',
+          type: 'danger',
         });
       } finally {
         setLoading(false);
@@ -67,9 +67,9 @@ export default function AdminAuditPage() {
         title="GM 审计"
         description="记录所有定向发货与批量发码操作，包含操作人、原因与时间。"
         actions={
-          <InkButton disabled={loading} onClick={() => void load(page)}>
+          <Button disabled={loading} onClick={() => void load(page)}>
             刷新
-          </InkButton>
+          </Button>
         }
       />
 
@@ -105,19 +105,19 @@ export default function AdminAuditPage() {
       </ul>
 
       <div className="flex items-center justify-between gap-3">
-        <InkButton
+        <Button
           disabled={loading || page <= 1}
           onClick={() => void load(page - 1)}
         >
           上一页
-        </InkButton>
+        </Button>
         <span className="text-ink-secondary font-mono text-xs">第 {page} 页</span>
-        <InkButton
+        <Button
           disabled={loading || !hasMore}
           onClick={() => void load(page + 1)}
         >
           下一页
-        </InkButton>
+        </Button>
       </div>
     </div>
   );
