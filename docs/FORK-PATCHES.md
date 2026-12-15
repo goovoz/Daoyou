@@ -441,6 +441,23 @@ DAOYOU_FAKE_BRANCH_JSON=/tmp/branch.json DAOYOU_FAKE_PR_JSON=/tmp/pr.json \
 自检：`bash .github/scripts/detect-gm-panel.sh --selftest`
 基线校验：`bash .github/scripts/detect-gm-panel.sh <上游树>` 当前应为 `NEEDED`。
 
+
+## 设计系统迁移实录（2026-12-15，上游 ab7b0259）
+
+上游 PR #102 删除整套 Ink* 组件，换成 design-system（base-ui）。
+fork 后台页面（audit / gm / PlayerPicker / llm / redeem-codes/batch）
+与 RewardItemPicker 的 fork 段落全部完成迁移：
+
+| 旧组件 | 新组件 | 备注 |
+| --- | --- | --- |
+| InkButton | Button / ButtonLink | pending->loading；href 用 ButtonLink |
+| InkInput | InputField / TextareaField | onChange 从 value-first 改原生 event |
+| InkSelect | SelectField + SelectOption | onChange -> onValueChange（仍是 value-first） |
+| InkNotice | Notice | tone 命名一致 |
+| useInkUI().pushToast | Toast.useToastManager().add | {message,tone} -> {title,type} |
+
+后续 fork 页面一律直接用 design-system，不要再引 Ink*。
+
 ## 退役记录
 
 （由同步流程人工确认后追加）
