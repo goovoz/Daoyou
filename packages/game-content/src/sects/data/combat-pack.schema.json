@@ -221,9 +221,6 @@
         "requireCurrentCosts": {
           "type": "boolean"
         },
-        "recoveryStatusId": {
-          "$ref": "#/$defs/__schema1"
-        },
         "barrierAlternativeCost": {
           "$ref": "#/$defs/__schema1"
         },
@@ -978,7 +975,7 @@
         "physicalAttackAdd": {
           "$ref": "#/$defs/combatExpression"
         },
-        "recoverySkipChance": {
+        "restExemptionChance": {
           "$ref": "#/$defs/combatExpression"
         },
         "spellRepeatChanceAdd": {
@@ -3464,22 +3461,6 @@
             "type",
             "mechanicId",
             "name"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "const": "skipNextAction"
-            },
-            "when": {
-              "$ref": "#/$defs/combatCondition"
-            }
-          },
-          "required": [
-            "type"
           ],
           "additionalProperties": false
         },

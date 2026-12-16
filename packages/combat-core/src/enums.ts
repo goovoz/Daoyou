@@ -166,7 +166,6 @@ export const HpZeroOutcome = {
 export type HpZeroOutcome = (typeof HpZeroOutcome)[keyof typeof HpZeroOutcome];
 
 export const SkipReason = {
-  Rest: 'rest',
   Hook: 'hook',
   NoCommand: 'no-command',
 } as const;
@@ -245,7 +244,6 @@ export const EffectType = {
   Revive: 'revive',
   ApplyStatus: 'applyStatus',
   EmitMechanic: 'emitMechanic',
-  SkipNextAction: 'skipNextAction',
   DamageMp: 'damageMp',
   SplashDamage: 'splashDamage',
   Wound: 'wound',
@@ -267,7 +265,6 @@ export const EffectType = {
   ModifyCooldown: 'modifyCooldown',
   DepleteHp: 'depleteHp',
   LoseHp: 'loseHp',
-  ClearSkipNextAction: 'clearSkipNextAction',
   SurviveFatal: 'surviveFatal',
 } as const;
 export type EffectType = (typeof EffectType)[keyof typeof EffectType];
@@ -360,7 +357,6 @@ export const ExprVar = {
   PhysicalStrikeAttempts: 'physicalStrikeAttempts',
   DirectPhysicalDefeatCount: 'directPhysicalDefeatCount',
   DirectPhysicalDefeatedTarget: 'directPhysicalDefeatedTarget',
-  SkippingAction: 'skippingAction',
   SkillLevel: 'skillLevel',
   Targets: 'targets',
   Damage: 'damage',
