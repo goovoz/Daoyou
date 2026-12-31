@@ -1,6 +1,7 @@
 import { PaperSurface } from '@app/components/design-system/paper-surface';
-import { AppVersionNotifier } from '@app/components/feature/app-version/AppVersionNotifier';
 import { AppToasts } from '@app/components/design-system/toast';
+import { AndroidUpdateGate } from '@app/components/feature/app-version/AndroidUpdateGate';
+import { AppVersionNotifier } from '@app/components/feature/app-version/AppVersionNotifier';
 import { PwaInstallProvider } from '@app/components/providers/PwaInstallProvider';
 import Link from '@app/components/router/AppLink';
 import { RouteDocumentTitle } from '@app/components/router/RouteDocumentTitle';
@@ -9,7 +10,9 @@ import {
   isDynamicImportError,
   reloadIntoLatestVersion,
 } from '@app/lib/appVersion';
+import { platformCapabilities, reportPlatformReady } from '@app/lib/platform';
 import { APP_TITLE, formatDocumentTitle } from '@app/lib/router/routeTitle';
+import { useEffect } from 'react';
 import {
   Outlet,
   ScrollRestoration,
@@ -48,14 +51,21 @@ function NavigationIndicator() {
 }
 
 export default function App() {
+  useEffect(reportPlatformReady, []);
   return (
     <AppToasts>
       <PwaInstallProvider>
-        <AppVersionNotifier />
+        {platformCapabilities.pwa && <AppVersionNotifier />}
         <RouteDocumentTitle />
         <ScrollRestoration />
         <NavigationIndicator />
-        <Outlet />
+        {platformCapabilities.apkVersionUrl ? (
+          <AndroidUpdateGate>
+            <Outlet />
+          </AndroidUpdateGate>
+        ) : (
+          <Outlet />
+        )}
       </PwaInstallProvider>
     </AppToasts>
   );

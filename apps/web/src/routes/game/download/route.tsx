@@ -1,5 +1,5 @@
 import { ChoiceButton } from '@app/components/design-system/choices';
-import { Button } from '@app/components/design-system/button';
+import { Button, ButtonLink } from '@app/components/design-system/button';
 import {
   GameSceneAsideSection,
   GameSceneFrame,
@@ -8,6 +8,11 @@ import {
 import { usePwaInstall } from '@app/components/providers/PwaInstallProvider';
 
 import { cn } from '@app/lib/cn';
+import {
+  installPlatform,
+  isEmbeddedBrowser,
+  platformCapabilities,
+} from '@app/lib/platform';
 import type { PwaInstallOutcome, PwaInstallStatus } from '@app/lib/pwaInstall';
 import { useEffect, useState } from 'react';
 import { InstallGuideStage } from './InstallGuideStage';
@@ -48,24 +53,6 @@ const STEPS: Record<InstallPlatform, readonly string[]> = {
     '确认后，从桌面、开始菜单或程序坞打开「万界道友」。',
   ],
 };
-
-function detectInstallPlatform(ios: boolean): InstallPlatform {
-  if (ios) return 'ios';
-  if (
-    typeof navigator !== 'undefined' &&
-    /Android/i.test(navigator.userAgent)
-  ) {
-    return 'android';
-  }
-  return 'desktop';
-}
-
-function isEmbeddedBrowser() {
-  if (typeof navigator === 'undefined') return false;
-  return /MicroMessenger|QQ\/|Weibo|aweme|DingTalk|AlipayClient|BytedanceWebview/i.test(
-    navigator.userAgent,
-  );
-}
 
 function installOutcomeMessage(outcome: PwaInstallOutcome) {
   if (outcome === 'accepted') return '安装请求已接受。请从新出现的图标打开。';
@@ -125,7 +112,7 @@ function InstallLead({
 export default function DownloadGamePage() {
   const pwa = usePwaInstall();
   const [platform, setPlatform] = useState<InstallPlatform>(() =>
-    detectInstallPlatform(pwa.ios),
+    installPlatform(pwa.ios),
   );
   const [embeddedBrowser] = useState(isEmbeddedBrowser);
   const [installMessage, setInstallMessage] = useState<string | null>(null);
@@ -200,6 +187,18 @@ export default function DownloadGamePage() {
             </ChoiceButton>
           ))}
         </div>
+
+        {platform === 'android' &&
+          !embeddedBrowser &&
+          platformCapabilities.androidDownloadUrl && (
+            <ButtonLink
+              variant="primary"
+              href={platformCapabilities.androidDownloadUrl}
+              download="daoyou.apk"
+            >
+              下载安卓客户端
+            </ButtonLink>
+          )}
 
         <div className="space-y-4">
           <div className="mx-auto w-full max-w-xs">

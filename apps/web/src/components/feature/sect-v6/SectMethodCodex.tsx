@@ -1,7 +1,8 @@
+import { describeCost } from '../skills/describeCost';
 import { Button, ButtonLink } from '@app/components/design-system/button';
 import { ContentState } from '@app/components/design-system/content-state';
 import { Notice } from '@app/components/design-system/notice';
-import { GameImage } from '@app/components/ui/GameImage';
+import { CultivatorMeditation } from '@app/components/feature/cultivator/CultivatorMeditation';
 
 import { cn } from '@app/lib/cn';
 import { useCultivatorIdentity } from '@app/lib/resources/player';
@@ -139,13 +140,9 @@ function Codex({
       <section aria-label="心法" className="lg:sticky lg:top-3">
         <div className="grid grid-cols-[6.75rem_minmax(0,1fr)_6.75rem] grid-rows-3 items-center gap-x-1 gap-y-2 sm:grid-cols-[8.75rem_minmax(0,1fr)_8.75rem] sm:gap-x-2">
           {gender ? (
-            <GameImage
-              src={`/assets/manuals/cultivator-${gender === '女' ? 'female' : 'male'}-meditation.webp`}
-              alt=""
-              width={960}
-              height={960}
-              draggable={false}
-              className="pointer-events-none col-start-2 row-span-3 row-start-1 h-56 w-full object-contain select-none sm:h-72 lg:h-[22rem]"
+            <CultivatorMeditation
+              gender={gender}
+              className="col-start-2 row-span-3 row-start-1 h-56 w-full sm:h-72 lg:h-[22rem]"
             />
           ) : (
             <div className="col-start-2 row-span-3 row-start-1 h-56 sm:h-72 lg:h-[22rem]" />
@@ -361,19 +358,6 @@ function SkillSheet({
       ) : null}
     </article>
   );
-}
-
-function describeCost(
-  cost: SkillDef['costMp'],
-  unit: '法力' | '气血',
-): string | null {
-  if (typeof cost === 'number') return cost > 0 ? `${cost}${unit}` : null;
-  if (!cost) return null;
-  const perTarget = /^(\d+)\s*\*\s*targets$/.exec(cost.trim());
-  if (perTarget) return `每目标${perTarget[1]}${unit}`;
-  if (unit === '气血' && cost.replace(/\s/g, '') === 'floor(maxHp*0.2)')
-    return '最大气血的20%（向下取整）';
-  return `变动${unit}（以施放时为准）`;
 }
 
 function findSkill(

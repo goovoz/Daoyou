@@ -337,6 +337,28 @@ export const cultivators = pgTable(
   ],
 );
 
+export const assistantWeeks = pgTable('wanjiedaoyou_assistant_weeks', {
+  week: date('week').primaryKey(),
+  revision: text('revision').notNull(),
+  ids: jsonb('ids').$type<string[]>().notNull(),
+});
+
+export const assistantUnlocks = pgTable('wanjiedaoyou_assistant_unlocks', {
+  cultivatorId: uuid('cultivator_id').notNull().references(() => cultivators.id, { onDelete: 'cascade' }),
+  assistantId: text('assistant_id').notNull(),
+  source: text('source').notNull(),
+  price: integer('price').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ columns: [table.cultivatorId, table.assistantId] }),
+  check('assistant_price_nonnegative', sql`${table.price} >= 0`),
+]);
+
+export const assistantBooks = pgTable('wanjiedaoyou_assistant_books', {
+  cultivatorId: uuid('cultivator_id').primaryKey().references(() => cultivators.id, { onDelete: 'cascade' }),
+  book: jsonb('book').$type<import('@daoyou/game-domain/assistants').AssistantBook>().notNull(),
+});
+
 export const cultivatorAttributePlans = pgTable(
   'wanjiedaoyou_cultivator_attribute_plans',
   {
@@ -1003,6 +1025,7 @@ export const inventoryItems = pgTable(
       .notNull(),
     slotIndex: integer('slot_index'),
     definitionId: varchar('definition_id', { length: 160 }).notNull(),
+    isLocked: boolean('is_locked').notNull().default(false),
     stackKey: varchar('stack_key', { length: 200 }),
     quantity: integer('quantity').notNull(),
     instanceData: jsonb('instance_data'),
@@ -1183,78 +1206,6 @@ export const preHeavenFates = pgTable(
     createdAt: timestamp('created_at').defaultNow(),
   },
   (table) => [index('pre_heaven_fates_cultivator_idx').on(table.cultivatorId)],
-);
-
-/** @deprecated 旧藏宝库材料；仅供历史查询和丢弃，当前背包使用 inventoryItems。保留表结构，后续单独退役。 */
-export const materials = pgTable(
-  'wanjiedaoyou_materials',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    cultivatorId: uuid('cultivator_id')
-      .references(() => cultivators.id, { onDelete: 'cascade' })
-      .notNull(),
-    name: varchar('name', { length: 100 }).notNull(),
-    type: varchar('type', { length: 20 }).notNull(), // herb | ore | monster | other
-    rank: varchar('rank', { length: 20 }).notNull(), // 凡品 | 下品 | 中品 | 上品 | 极品 | 仙品 | 神品
-    element: varchar('element', { length: 10 }),
-    description: text('description'),
-    details: jsonb('details').default({}), // 额外属性
-    quantity: integer('quantity').notNull().default(1),
-    createdAt: timestamp('created_at').defaultNow(),
-  },
-  (table) => [
-    index('materials_cultivator_idx').on(table.cultivatorId),
-    index('materials_cultivator_name_idx').on(table.cultivatorId, table.name),
-    index('materials_cultivator_name_rank_idx').on(
-      table.cultivatorId,
-      table.name,
-      table.rank,
-    ),
-  ],
-);
-
-/** @deprecated 旧藏宝库消耗品；不作为当前背包权威。保留历史查询和丢弃，后续单独退役。 */
-export const consumables = pgTable(
-  'wanjiedaoyou_consumables',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    cultivatorId: uuid('cultivator_id')
-      .references(() => cultivators.id, { onDelete: 'cascade' })
-      .notNull(),
-    name: varchar('name', { length: 100 }).notNull(),
-    type: varchar('type', { length: 20 }).notNull(), // 丹药 | 符箓
-    prompt: varchar('prompt', { length: 200 }).notNull().default(''), // 提示词
-    quality: varchar('quality', { length: 20 }).notNull().default('凡品'), // 凡品 | 下品 | 中品 | 上品 | 极品 | 仙品 | 神品
-    spec: jsonb('spec').notNull().default({}),
-    // 仅由新写入的消耗品填充；历史库存不回填，也不参与新堆叠合并。
-    stackKey: varchar('stack_key', { length: 128 }),
-    quantity: integer('quantity').notNull().default(1),
-    description: text('description'),
-    score: integer('score').notNull().default(0), // 评分
-    createdAt: timestamp('created_at').defaultNow(),
-  },
-  (table) => [
-    index('consumables_cultivator_idx').on(table.cultivatorId),
-    index('consumables_cultivator_name_quality_idx').on(
-      table.cultivatorId,
-      table.name,
-      table.quality,
-    ),
-    index('consumables_cultivator_stack_key_idx').on(
-      table.cultivatorId,
-      table.stackKey,
-    ),
-    uniqueIndex('consumables_cultivator_stack_unique')
-      .on(
-        table.cultivatorId,
-        table.name,
-        table.quality,
-        table.type,
-        table.stackKey,
-      )
-      .where(sql`${table.stackKey} is not null`),
-    index('consumables_score_idx').on(table.score),
-  ],
 );
 
 export const alchemyFormulas = pgTable(
@@ -1961,11 +1912,14 @@ export const sponsorshipSubscriptionGrants = pgTable(
   'wanjiedaoyou_sponsorship_subscription_grants',
   {
     id: bigserial('id', { mode: 'bigint' }).primaryKey(),
-    orderId: uuid('order_id').notNull().references(() => sponsorshipOrders.id).unique(),
+    orderId: uuid('order_id').references(() => sponsorshipOrders.id).unique(),
+    giftId: uuid('gift_id').unique(),
+    giftedBy: uuid('gifted_by'),
+    giftReason: varchar('gift_reason', { length: 200 }),
     termId: uuid('term_id').notNull().references(() => sponsorshipSubscriptionTerms.id),
     cultivatorId: uuid('cultivator_id').notNull(),
     planKey: varchar('plan_key', { length: 64 }).notNull(),
-    months: integer('months').notNull(),
+    months: integer('months'),
     days: integer('days').notNull(),
     effectiveAt: timestamp('effective_at').notNull(),
     previousEndsAt: timestamp('previous_ends_at'),
@@ -1973,6 +1927,10 @@ export const sponsorshipSubscriptionGrants = pgTable(
     revokedAt: timestamp('revoked_at'),
   },
   (table) => [
+    check('sponsorship_grant_source', sql`
+      (${table.orderId} is not null and ${table.months} is not null and ${table.giftId} is null and ${table.giftedBy} is null and ${table.giftReason} is null)
+      or (${table.orderId} is null and ${table.months} is null and ${table.giftId} is not null and ${table.giftedBy} is not null and ${table.giftReason} is not null and ${table.days} between 1 and 3650)
+    `),
     index('sponsorship_grants_term_idx').on(table.termId, table.id),
   ],
 );
@@ -2691,44 +2649,6 @@ export const feedbacks = pgTable(
       table.status,
       table.type,
       table.createdAt,
-    ),
-  ],
-);
-
-/** @deprecated 旧造物存档；仅供旧藏宝库及法宝、功法兑换。当前道装和功法使用独立 V6 模型。保留表结构。 */
-export const creationProducts = pgTable(
-  'wanjiedaoyou_creation_products',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    cultivatorId: uuid('cultivator_id')
-      .references(() => cultivators.id, { onDelete: 'cascade' })
-      .notNull(),
-    productType: varchar('product_type', { length: 20 }).notNull(), // skill | artifact | gongfa
-    name: varchar('name', { length: 100 }).notNull(),
-    description: text('description'),
-    element: varchar('element', { length: 10 }), // 主元素，从 abilityTags 提取
-    quality: varchar('quality', { length: 20 }), // 品质等级，从 balanceMetrics 推算
-    slot: varchar('slot', { length: 20 }), // 仅 artifact: weapon | armor | accessory
-    score: integer('score').notNull().default(0), // 排行榜评分
-    isEquipped: boolean('is_equipped').notNull().default(false), // 三类产物通用生效态；法宝表示装备状态
-    productModel: jsonb('product_model').notNull(), // 完整 CreationProductModel 快照
-    createdAt: timestamp('created_at').defaultNow(),
-    updatedAt: timestamp('updated_at')
-      .defaultNow()
-      .$onUpdate(() => new Date()),
-  },
-  (table) => [
-    index('creation_products_cultivator_type_idx').on(
-      table.cultivatorId,
-      table.productType,
-    ),
-    index('creation_products_type_score_idx').on(
-      table.productType,
-      table.score,
-    ),
-    index('creation_products_equipped_idx').on(
-      table.cultivatorId,
-      table.isEquipped,
     ),
   ],
 );

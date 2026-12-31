@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./android-updates": "./dist/androidUpdates.js",
+    "./assistants": "./dist/assistants.js",
     "./party": {
       "types": "./dist/party.d.ts",
       "default": "./dist/party.js"
@@ -69,9 +71,6 @@
     "./inscriptions": "./dist/inscriptions.js",
     "./inventory": "./dist/inventory.js",
     "./items/library": "./dist/itemLibrary.js",
-    "./legacy/artifacts": "./dist/artifactMigration.js",
-    "./legacy/manuals": "./dist/manualMigration.js",
-    "./legacy/seeds": "./dist/seedMigration.js",
     "./llm/config": "./dist/llm/config.js",
     "./mentorship": "./dist/mentorship.js",
     "./manuals": "./dist/combatV6Manuals.js",
@@ -113,6 +112,7 @@
     "@daoyou/combat-core": "workspace:*",
     "@daoyou/constants": "workspace:*",
     "@daoyou/game-domain": "workspace:*",
+    "jose": "^6.2.15",
     "zod": "^4.6.7"
   }
 }

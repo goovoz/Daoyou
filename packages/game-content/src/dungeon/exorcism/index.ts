@@ -1,4 +1,5 @@
-export { BAIXIAO_EXAMINER, EXORCISM_BOSSES } from './bosses.js';
+export { BAIXIAO_EXAMINER } from '../../combat/baixiao-examiner.js';
+export { EXORCISM_BOSSES } from './bosses.js';
 export type {
   ExorcismBossDef,
   ExorcismEncounterDef,
@@ -17,4 +18,8 @@ export {
   ExorcismRewardPackShape,
   loadExorcismRewardPack,
 } from './reward-pack.js';
-export { EXORCISM_SKILLS, EXORCISM_STATUS_DEFS } from './skills.js';
+export {
+  EXORCISM_SKILLS,
+  EXORCISM_STATUS_DEFS,
+  exorcismSkillsForRound,
+} from './skills.js';

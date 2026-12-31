@@ -1,3 +1,4 @@
+import { AssistantsModule } from './assistants/assistants.module.js';
 import { PartiesModule } from '@server/parties/parties.module.js';
 import { InvasionModule } from '@server/invasion/invasion.module.js';
 import { allowsLocalDevTools } from '@daoyou/contracts/dev-tools-access';
@@ -36,7 +37,6 @@ import { RateLimitModule } from './http/rate-limit.module.js';
 import { HuntsModule } from './hunts/hunts.module.js';
 import { InscriptionsModule } from './inscriptions/inscriptions.module.js';
 import { InventoryModule } from './inventory/inventory.module.js';
-import { LegacyItemsModule } from './legacy-items/legacy-items.module.js';
 import { MailModule } from './mail/mail.module.js';
 import { ManualsModule } from './manuals/manuals.module.js';
 import { MarketModule } from './market/market.module.js';
@@ -84,6 +84,7 @@ import { WandererModule } from './wanderer/wanderer.module.js';
     BlackMarketModule,
     MarketModule,
     ReputationShopModule,
+    AssistantsModule,
     SpiritFieldModule,
     AlchemyModule,
     AlchemyContestModule,
@@ -113,7 +114,6 @@ import { WandererModule } from './wanderer/wanderer.module.js';
     SectsModule,
     BeastsModule,
     InventoryModule,
-    LegacyItemsModule,
     ManualsModule,
     HuntsModule,
     WandererModule,
